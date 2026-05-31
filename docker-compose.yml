@@ -1,0 +1,9 @@
+services:
+  spam-api:
+    build:
+      context: ./lolita2
+      dockerfile: Dockerfile
+    container_name: spam-api
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

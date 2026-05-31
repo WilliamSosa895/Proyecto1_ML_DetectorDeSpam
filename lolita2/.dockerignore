@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.joblib
+venv/
+.venv/
+.git/
+.gitignore
+zip/
