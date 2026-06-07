@@ -38,7 +38,7 @@ df['etiqueta'] = df['etiqueta'].map({'ham': 0, 'spam': 1})
 print(df.head())
 
 # Limpieza basica de texto: minusculas y solo letras/espacios.
-def limpiarTexto(texto):
+def limpiar_texto(texto):
     texto = texto.lower()
     texto = re.sub(r'[^a-z\s]', '', texto)  
     return texto
@@ -58,7 +58,7 @@ def traducir_es_a_en(texto):
     return texto, False
 
 # Genera columna de texto limpio para procesamiento NLP.
-df['mensaje_limpio'] = df['mensaje'].apply(limpiarTexto)
+df['mensaje_limpio'] = df['mensaje'].apply(limpiar_texto)
 
 print(df.head())
 
@@ -74,6 +74,8 @@ palabras_comunes = frecuencias.most_common(20)
 print("\nPalabras más comunes:")
 for palabra, freq in palabras_comunes:
     print(f"{palabra}: {freq}")
+
+METRIC_LABEL = "Exactitud:"
 
 # Vectoriza el texto con TF-IDF para convertir texto en variables numericas.
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -110,7 +112,7 @@ modelo_nb.fit(X_train, y_train)
 y_pred_nb = modelo_nb.predict(X_test)
 
 print('\nNaive Bayes')
-print("Exactitud:", accuracy_score(y_test, y_pred_nb))
+print(METRIC_LABEL, accuracy_score(y_test, y_pred_nb))
 print(classification_report(y_test, y_pred_nb))
 
 # Entrena y evalua Regresion Logistica.
@@ -119,16 +121,16 @@ modelo_rl.fit(X_train, y_train)
 y_pred_rl = modelo_rl.predict(X_test)
 
 print('\nRegresion logistica')
-print("Exactitud:", accuracy_score(y_test, y_pred_rl))
+print(METRIC_LABEL, accuracy_score(y_test, y_pred_rl))
 print(classification_report(y_test, y_pred_rl))
 
 # Entrena y evalua SVM lineal.
-modelo_svm = LinearSVC()
+modelo_svm = LinearSVC(random_state=42)
 modelo_svm.fit(X_train, y_train)
 y_pred_svm = modelo_svm.predict(X_test)
 
 print('\nSVM: Linear SVC')
-print("Exactitud:", accuracy_score(y_test, y_pred_svm))
+print(METRIC_LABEL, accuracy_score(y_test, y_pred_svm))
 print(classification_report(y_test, y_pred_svm))
 
 # Selecciona el mejor modelo (en este caso SVM).
@@ -145,12 +147,12 @@ vectorizador_cargado = joblib.load("vectorizador_spam.joblib")
 # Predice una frase individual aplicando el mismo pipeline de features.
 def predecir_texto(texto, modelo, vectorizador_modelo):
     texto_en, traduccion_ok = traducir_es_a_en(texto)
-    t = limpiarTexto(texto_en)
-    X_tfidf = vectorizador_modelo.transform([t])
+    t = limpiar_texto(texto_en)
+    x_tfidf = vectorizador_modelo.transform([t])
     long_t = len(t.split())
-    X_long = [[long_t]]
-    X_final = hstack([X_tfidf, X_long])
-    pred = modelo.predict(X_final)[0]
+    x_long = [[long_t]]
+    x_final = hstack([x_tfidf, x_long])
+    pred = modelo.predict(x_final)[0]
     etiqueta = "SPAM" if pred == 1 else "NO SPAM"
     return etiqueta, texto_en, traduccion_ok
 

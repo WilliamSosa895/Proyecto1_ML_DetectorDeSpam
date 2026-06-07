@@ -2,12 +2,22 @@
 
 Proyecto de clasificacion de spam con Python, FastAPI, scikit-learn y Docker.
 
+## Docker Hub
+- `spamia-spam-api:latest`
+- `spamia-spam-web:latest`
+
+## Puertos locales
+- Frontend: `http://localhost:8080`
+- API: `http://localhost:8000`
+
 ## Incluye
-- Entrenamiento del clasificador en `lolita2/code.py`
-- API y frontend en `lolita2/predict.py` y `lolita2/web/miWeb.html`
-- Dependencias en `lolita2/requirements.txt`
-- Contenedorizacion con `lolita2/Dockerfile` y `docker-compose.yml`
-- Documentacion tecnica en `lolita2/DOCUMENTACION_PROYECTO.md`
+ - Entrenamiento del clasificador en `SpamIA/code.py`
+ - API en `SpamIA/predict.py`
+ - Frontend en `SpamIA/web/miWeb.html`
+ - Contenedor frontend con Nginx en `SpamIA/web/Dockerfile`
+ - Dependencias en `SpamIA/requirements.txt`
+ - Contenedorizacion con `SpamIA/Dockerfile` y `docker-compose.yml`
+ - Documentacion tecnica local en `MEMORIA_PROYECTO.md` (no versionada)
 
 ## Nota
 Se ignoran entornos virtuales, caches y artefactos generados como `*.joblib`.

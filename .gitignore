@@ -1,5 +1,6 @@
 .venv/
-lolita2/venv/
+SpamIA/.venv/
+SpamIA/venv/
 __pycache__/
 **/__pycache__/
 *.py[cod]
@@ -11,6 +12,9 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
-lolita2/zip/
+SpamIA/zip/
 *.tmp
 *.bak
+.env
+MEMORIA_PROYECTO.md
+lolita2/

@@ -1,9 +1,22 @@
 services:
-  spam-api:
+  api:
     build:
-      context: ./lolita2
+      context: ./SpamIA
       dockerfile: Dockerfile
-    container_name: spam-api
+    image: spamia-spam-api:latest
+    container_name: iaspam-api
     ports:
       - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./SpamIA/web
+      dockerfile: Dockerfile
+    image: spamia-spam-web:latest
+    container_name: iaspam-web
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
     restart: unless-stopped

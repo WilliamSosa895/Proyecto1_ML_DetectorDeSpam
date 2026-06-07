@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.joblib
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+.git/
+.gitignore
+.env
+MEMORIA_PROYECTO.md

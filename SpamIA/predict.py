@@ -1,12 +1,10 @@
 # app.py
 # Librerias base para limpieza de texto y manipulacion de datos.
 import re
-from pathlib import Path
 import pandas as pd
 
 # FastAPI para exponer el modelo como servicio HTTP.
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from deep_translator import GoogleTranslator
 
@@ -45,7 +43,7 @@ X = hstack([X_texto, X_longitud])
 y = df["etiqueta"].values
 
 # Entrenamiento del clasificador lineal de SVM.
-modelo = LinearSVC()
+modelo = LinearSVC(random_state=42)
 modelo.fit(X, y)
 
 # Inicializa la aplicacion web.
@@ -53,15 +51,6 @@ app = FastAPI()
 
 # Traductor para convertir entradas en espanol a ingles antes de predecir.
 traductor = GoogleTranslator(source="es", target="en")
-
-# Ruta absoluta al frontend para servirlo desde la misma API.
-FRONTEND_PATH = Path(__file__).resolve().parent / "web" / "miWeb.html"
-
-
-# Muestra una interfaz web para probar el clasificador.
-@app.get("/")
-def home():
-    return FileResponse(FRONTEND_PATH)
 
 # Esquema de entrada JSON del endpoint.
 class Mensaje(BaseModel):
@@ -78,17 +67,44 @@ def traducir_es_a_en(texto: str):
         pass
     return texto, False
 
+
+# Filtro de seguridad: palabras clave comunes en spam (es/en).
+SPAM_KEYWORDS = [
+    "gana", "dinero", "haz clic", "clic", "premio", "ganado", "oferta",
+    "gratis", "comprar", "descuento", "reclama", "suscríbete", "suscribete",
+    "click here", "claim", "winner", "won", "free", "buy now", "limited time",
+]
+
+
+def es_spam_por_reglas(texto: str) -> bool:
+    t = texto.lower()
+    for kw in SPAM_KEYWORDS:
+        if kw in t:
+            return True
+    return False
+
 # Endpoint de prediccion: transforma el texto y devuelve clase final.
 @app.post("/predict")
 def predict(msg: Mensaje):
     texto_original = msg.text.strip()
+
+    # Primera línea de defensa: reglas simples por palabras clave
+    if es_spam_por_reglas(texto_original):
+        return {
+            "prediction": "SPAM",
+            "input_text": texto_original,
+            "translated_text": texto_original,
+            "translation_ok": False,
+            "explanation": "matched_keyword_rule",
+        }
+
     texto_en, traduccion_ok = traducir_es_a_en(texto_original)
     t = limpiar_texto(texto_en)
-    X_tfidf = vectorizador.transform([t])
+    x_tfidf = vectorizador.transform([t])
     long_t = len(t.split())
-    X_long = csr_matrix([[long_t]])
-    X_final = hstack([X_tfidf, X_long])
-    pred = modelo.predict(X_final)[0]
+    x_long = csr_matrix([[long_t]])
+    x_final = hstack([x_tfidf, x_long])
+    pred = modelo.predict(x_final)[0]
     return {
         "prediction": "SPAM" if pred == 1 else "NO_SPAM",
         "input_text": texto_original,
